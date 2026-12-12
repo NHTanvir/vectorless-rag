@@ -59,6 +59,10 @@ print([n.title for n in answer.nodes], answer.reasoning)
 | Best for | many short, unstructured docs | long, well-structured documents |
 | Cost per query | very low | one extra (small) LLM call |
 
+## Deep tree search
+
+Large sections can hide the answer in one subsection. With `deep=True` (CLI: `--deep`), every chosen section whose text exceeds its share of `max_chars` is navigated again using only its own sub-outline, so the answer step receives the precise subsections.
+
 ## Configuration
 
 | Option | Default | Meaning |

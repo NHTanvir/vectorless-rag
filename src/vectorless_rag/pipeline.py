@@ -56,10 +56,13 @@ def parse_selection(raw: str) -> tuple[list[str], str]:
 class VectorlessRAG:
     """Index a document as a tree, then let Claude reason its way to the answer."""
 
-    def __init__(self, llm: LLM | None = None, *, max_nodes: int = 3, max_chars: int = 24000) -> None:
+    def __init__(
+        self, llm: LLM | None = None, *, max_nodes: int = 3, max_chars: int = 24000, deep: bool = False
+    ) -> None:
         self._llm = llm
         self.max_nodes = max_nodes
         self.max_chars = max_chars
+        self.deep = deep
         self.tree: Node | None = None
 
     @property
@@ -106,7 +109,24 @@ class VectorlessRAG:
             nodes.append(node)
             seen.add(node_id)
             used += size
+        if self.deep:
+            nodes = self._descend(question, nodes, index)
         return nodes[: self.max_nodes], reasoning
+
+    def _descend(self, question: str, nodes: list[Node], index: dict[str, Node]) -> list[Node]:
+        """Re-run navigation inside large chosen sections so only the relevant subsections are kept."""
+        limit = self.max_chars // max(self.max_nodes, 1)
+        refined: list[Node] = []
+        for node in nodes:
+            if not node.children or len(section_text(node)) <= limit:
+                refined.append(node)
+                continue
+            prompt = NAV_PROMPT.format(outline=outline(node), question=question, max_nodes=self.max_nodes)
+            ids, _ = parse_selection(self.llm.complete(NAV_SYSTEM, prompt, effort="low", max_tokens=4000))
+            inside = {n.node_id for n in node.walk()} - {node.node_id}
+            picked = [index[i] for i in dict.fromkeys(ids) if i in inside]
+            refined += picked or [node]
+        return refined
 
     def ask(self, question: str) -> Answer:
         """Navigate the tree, then answer from the chosen sections with [node_id] citations."""

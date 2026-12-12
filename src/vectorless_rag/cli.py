@@ -12,6 +12,7 @@ from .tree import outline
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vectorless-rag", description="Vectorless, reasoning-based RAG.")
     parser.add_argument("--model", help="Claude model id (default: claude-opus-5-5)")
+    parser.add_argument("--deep", action="store_true", help="navigate inside large sections too")
     sub = parser.add_subparsers(dest="command", required=True)
     index = sub.add_parser("index", help="build a tree index from a Markdown or text file")
     index.add_argument("file")
@@ -35,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "outline":
         print(outline(rag.tree))
         return 0
+    rag.deep = args.deep
     answer = rag.ask(args.question)
     print(answer.text)
     print("\nSections: " + ", ".join(f"{n.node_id} {n.title}" for n in answer.nodes))
