@@ -48,6 +48,10 @@ print(answer.text)                     # "The Pro plan costs 12 USD per month [0
 print([n.title for n in answer.nodes], answer.reasoning)
 ```
 
+### JSON output
+
+`vectorless-rag ask tree.json "question" --json` prints the answer, the cited sections (id, title, line range) and Claude's navigation reasoning — handy for scripts and evals.
+
 ## Vectorless RAG vs. vector RAG
 
 | | Vector RAG | Vectorless RAG (this repo) |
