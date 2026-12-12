@@ -33,6 +33,16 @@ ANSWER_SYSTEM = (
 )
 
 
+def pdf_to_markdown(path: Path) -> str:
+    """One ``# Page n`` section per PDF page so answers cite page numbers (needs the ``pdf`` extra)."""
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise ImportError('PDF support needs: pip install "vectorless-rag[pdf]"') from exc
+    pages = [(page.extract_text() or "").strip() for page in PdfReader(str(path)).pages]
+    return "\n\n".join(f"# Page {n}\n{text}" for n, text in enumerate(pages, 1) if text)
+
+
 @dataclass
 class Answer:
     text: str
@@ -84,6 +94,8 @@ class VectorlessRAG:
 
     def index_file(self, path: str | Path, summaries: bool = False) -> Node:
         path = Path(path)
+        if path.suffix.lower() == ".pdf":
+            return self.index_text(pdf_to_markdown(path), path.stem, summaries)
         return self.index_text(path.read_text(encoding="utf-8"), path.stem, summaries)
 
     def retrieve(self, question: str) -> tuple[list[Node], str]:

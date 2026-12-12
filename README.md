@@ -80,7 +80,7 @@ Navigation and summaries use `effort="low"`, answers use `effort="medium"`.
 
 **How is this related to PageIndex?** Same idea — tree index plus LLM navigation — in a tiny dependency-light codebase using the Anthropic SDK. It is not affiliated with PageIndex.
 
-**Does it support PDFs?** The core takes Markdown/text; convert PDFs first (for example with a PDF-to-Markdown tool).
+**Does it support PDFs?** Yes — `pip install "vectorless-rag[pdf] @ git+https://github.com/NHTanvir/vectorless-rag"`, then `vectorless-rag index report.pdf`. Each page becomes a `Page n` section, so answers cite page numbers.
 
 ## Limitations
 
