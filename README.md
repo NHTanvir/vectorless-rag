@@ -34,7 +34,7 @@ pip install git+https://github.com/NHTanvir/vectorless-rag
 export ANTHROPIC_API_KEY=sk-ant-...
 
 vectorless-rag index handbook.md -o tree.json --summaries
-vectorless-rag outline tree.json
+vectorless-rag outline tree.json --depth 2
 vectorless-rag ask tree.json "How much does the Pro plan cost?"
 ```
 

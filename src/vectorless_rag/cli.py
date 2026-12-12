@@ -19,6 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     index.add_argument("--summaries", action="store_true", help="add Claude section summaries")
     show = sub.add_parser("outline", help="print the table of contents")
     show.add_argument("tree")
+    show.add_argument("--depth", type=int, default=6, help="deepest heading level to show")
     ask = sub.add_parser("ask", help="answer a question from the tree")
     ask.add_argument("tree")
     ask.add_argument("question")
@@ -33,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     rag = VectorlessRAG.load(args.tree if args.command == "outline" else args.tree, llm)
     if args.command == "outline":
-        print(outline(rag.tree))
+        print(outline(rag.tree, args.depth))
         return 0
     answer = rag.ask(args.question)
     print(answer.text)
