@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vectorless-rag"
+version = "0.1.0"
+description = "Vectorless RAG in Python: Claude navigates a document's table-of-contents tree to find answers, no vector database or embeddings."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "NHTanvir" }]
+keywords = ["rag", "vectorless-rag", "retrieval-augmented-generation", "tree-search", "reasoning", "document-qa", "claude", "anthropic", "llm"]
+dependencies = ["anthropic>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+vectorless-rag = "vectorless_rag.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/NHTanvir/vectorless-rag"
+Issues = "https://github.com/NHTanvir/vectorless-rag/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vectorless_rag"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
