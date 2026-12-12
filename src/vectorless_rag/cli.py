@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 from .llm import ClaudeLLM
 from .pipeline import VectorlessRAG
@@ -22,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     ask = sub.add_parser("ask", help="answer a question from the tree")
     ask.add_argument("tree")
     ask.add_argument("question")
+    ask.add_argument("--json", action="store_true", help="print the answer, sections and reasoning as JSON")
     args = parser.parse_args(argv)
     llm = ClaudeLLM(args.model) if args.model else None
 
@@ -31,11 +33,15 @@ def main(argv: list[str] | None = None) -> int:
         rag.save(args.output)
         print(f"indexed {sum(1 for _ in root.walk()) - 1} sections -> {args.output}")
         return 0
-    rag = VectorlessRAG.load(args.tree if args.command == "outline" else args.tree, llm)
+    rag = VectorlessRAG.load(args.tree, llm)
     if args.command == "outline":
         print(outline(rag.tree))
         return 0
     answer = rag.ask(args.question)
+    if args.json:
+        sections = [{"node_id": n.node_id, "title": n.title, "lines": [n.start_line, n.end_line]} for n in answer.nodes]
+        print(json.dumps({"answer": answer.text, "sections": sections, "reasoning": answer.reasoning}, indent=2))
+        return 0
     print(answer.text)
     print("\nSections: " + ", ".join(f"{n.node_id} {n.title}" for n in answer.nodes))
     if answer.reasoning:
